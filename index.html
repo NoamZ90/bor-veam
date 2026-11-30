@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&family=Secular+One&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/mqtt@5/dist/mqtt.min.js"></script>
 <style>
 :root{
   --sand:#f3e6cc; --sand2:#ead7b2; --stone:#fbf5e8; --ink:#2b2118; --ink2:#6b5a48;
@@ -516,17 +517,60 @@ function act(a){
   if(mode==='host') return hostAct(myId,a);
   if(mode==='client'){ if(!connected){toast('אין חיבור למארח');return} net.send({t:'act',a}); }
 }
-function broadcast(){ S.hostNow=Date.now(); const msg={t:'state',s:S}; Object.values(conns).forEach(c=>{try{c.send(msg)}catch(e){}}) }
+function broadcast(){
+  S.hostNow=Date.now(); const msg={t:'state',s:S}; let anyRelay=false;
+  Object.values(conns).forEach(c=>{ if(c.relay) anyRelay=true; else try{c.send(msg)}catch(e){} });
+  if(anyRelay&&hostRelay) hostRelay.pub(topic('state'),msg);
+}
 function sendTo(pid,m){const c=conns[pid];if(c)try{c.send(m)}catch(e){}}
+
+/* --- שני ערוצי חיבור ---
+   1. ישיר בין הטלפונים (PeerJS / WebRTC) – מהיר, אבל יש רשתות שחוסמות אותו.
+   2. גיבוי דרך שרת הודעות ציבורי (MQTT על WebSocket) – עובד כמעט בכל רשת.
+   המארח מקשיב בשניהם; מצטרף מנסה ישיר, ואם לא הצליח תוך כמה שניות – עובר לגיבוי. */
+class Emitter{constructor(){this.h={}}on(e,f){(this.h[e]=this.h[e]||[]).push(f);return this}emit(e,...a){(this.h[e]||[]).forEach(f=>f(...a))}}
+const RELAY_URLS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const FORCE_RELAY=new URLSearchParams(location.search).has('relay');
+const topic=t=>'borveam/v1/'+code+'/'+t;
+let hostRelay=null, clientRelay=null;
+function makeRelay(){
+  const lib = MOCK ? MockMqtt : window.mqtt;
+  if(!lib) return null;
+  const subs={}, clients=[], seen=new Set(), seenQ=[]; let ready=false, readyFns=[];
+  RELAY_URLS.forEach(u=>{ try{
+    const c=lib.connect(u,{clientId:'bvh_'+rid()+rid(),clean:true,connectTimeout:8000,reconnectPeriod:3000,keepalive:30});
+    c.on('connect',()=>{ Object.keys(subs).forEach(t=>c.subscribe(t)); if(!ready){ready=true;readyFns.forEach(f=>f());readyFns=[]} });
+    c.on('message',(t,buf)=>{ let m; try{m=JSON.parse(typeof buf==='string'?buf:new TextDecoder().decode(buf))}catch(e){return}
+      if(m._mid){ if(seen.has(m._mid))return; seen.add(m._mid); seenQ.push(m._mid); if(seenQ.length>400)seen.delete(seenQ.shift()); }
+      (subs[t]||[]).forEach(f=>f(m)); });
+    c.on('error',()=>{});
+    clients.push(c);
+  }catch(e){} });
+  if(!clients.length) return null;
+  return {
+    sub(t,f){(subs[t]=subs[t]||[]).push(f); clients.forEach(c=>{if(c.connected)c.subscribe(t)})},
+    pub(t,m){const str=JSON.stringify({...m,_mid:rid()+rid()}); clients.forEach(c=>{if(c.connected)try{c.publish(t,str)}catch(e){}})},
+    onReady(f){ready?f():readyFns.push(f)},
+    get ready(){return ready},
+    end(){clients.forEach(c=>{try{c.end(true)}catch(e){}})}
+  };
+}
+// mock של שרת ההודעות לבדיקות (?mock=1)
+class MockMqttClient extends Emitter{
+  constructor(u){super();this.u=u;this.connected=false;this.topics=new Set();this.ch=new BroadcastChannel('mockmqtt');
+    this.ch.onmessage=e=>{const d=e.data; if(d.u===this.u&&this.topics.has(d.t)) this.emit('message',d.t,d.p)};
+    setTimeout(()=>{this.connected=true;this.emit('connect')},30)}
+  subscribe(t){this.topics.add(t)} publish(t,p){this.ch.postMessage({u:this.u,t,p})} end(){this.connected=false;this.ch.close()}
+}
+const MockMqtt={connect:u=>new MockMqttClient(u)};
 
 /* --- PeerJS / mock transport --- */
 function makePeer(id){
-  if(MOCK) return new MockPeer(id);
+  if(MOCK){ if(FORCE_RELAY) throw new Error('forced'); return new MockPeer(id); }
   if(!window.Peer) throw new Error('nopeer');
   return id? new Peer(id,{debug:0}) : new Peer({debug:0});
 }
 // BroadcastChannel transport for local testing (?mock=1)
-class Emitter{constructor(){this.h={}}on(e,f){(this.h[e]=this.h[e]||[]).push(f);return this}emit(e,...a){(this.h[e]||[]).forEach(f=>f(...a))}}
 class MockConn extends Emitter{constructor(ch,me,other){super();this.ch=ch;this.me=me;this.other=other;this.open=true}
   send(d){this.ch.postMessage({to:this.other,from:this.me,d:JSON.parse(JSON.stringify(d))})} close(){}}
 class MockPeer extends Emitter{
@@ -539,37 +583,93 @@ class MockPeer extends Emitter{
   connect(id){const c=new MockConn(this.ch,this.id,id);this.conns[id]=c;setTimeout(()=>this.ch.postMessage({to:id,from:this.id,hello:1}),30);return c}
   destroy(){}}
 
+function markGone(pid){
+  delete conns[pid]; const p=P(S,pid);
+  if(p){p.connected=false; if(S.phase==='lobby')S.players=S.players.filter(x=>x.id!==pid); S.v++; broadcast(); render()}
+}
+let relaySeen={};
 function hostRoom(){
   if(!myName){toast('כתבו שם קודם');return}
+  if(hostRelay){hostRelay.end();hostRelay=null}
   code=String(Math.floor(1000+Math.random()*9000));
-  let peer;
-  try{peer=makePeer(PREFIX+code)}catch(e){return netFail()}
-  mode='host'; S=newState(); engine(S,myId,{type:'join',name:myName},true);
-  peer.on('open',()=>{render()});
-  peer.on('error',err=>{ if(err&&err.type==='unavailable-id'){ hostRoom(); } else if(err&&err.type!=='peer-unavailable'){toast('בעיית רשת: '+(err.type||''))} });
-  peer.on('connection',conn=>{
-    let pid=null;
-    conn.on('data',m=>{
-      if(m.t==='hello'){pid=m.pid; conns[pid]=conn; hostAct(pid,{type:'join',name:m.name}); if(!P(S,pid)) setTimeout(()=>conn.close&&conn.close(),500); else conn.send({t:'state',s:S}); return}
-      if(m.t==='act'&&pid) hostAct(pid,m.a);
+  mode='host'; S=newState(); conns={}; relaySeen={}; engine(S,myId,{type:'join',name:myName},true);
+  // ערוץ ישיר
+  let peer=null;
+  try{peer=makePeer(PREFIX+code)}catch(e){}
+  if(peer){
+    peer.on('open',()=>{render()});
+    peer.on('error',err=>{ if(err&&err.type==='unavailable-id'){ hostRoom(); } });
+    peer.on('connection',conn=>{
+      let pid=null;
+      conn.on('data',m=>{
+        if(m.t==='hello'){pid=m.pid; conns[pid]=conn; hostAct(pid,{type:'join',name:m.name}); if(!P(S,pid)) setTimeout(()=>conn.close&&conn.close(),500); else conn.send({t:'state',s:S}); return}
+        if(m.t==='act'&&pid) hostAct(pid,m.a);
+      });
+      conn.on('close',()=>{ if(pid&&conns[pid]===conn) markGone(pid) });
     });
-    conn.on('close',()=>{ if(pid&&conns[pid]===conn){delete conns[pid]; const p=P(S,pid); if(p){p.connected=false; if(S.phase==='lobby')S.players=S.players.filter(x=>x.id!==pid); S.v++; broadcast(); render()}} });
-  });
+  }
+  // ערוץ גיבוי
+  hostRelay=makeRelay();
+  if(hostRelay){
+    hostRelay.sub(topic('host'),m=>{
+      const pid=m.pid; if(!pid||pid===myId) return;
+      relaySeen[pid]=Date.now();
+      if(m.t==='hello'){
+        if(!conns[pid]||conns[pid].relay) conns[pid]={relay:true,send:x=>hostRelay.pub(topic('to/'+pid),x)};
+        const p=P(S,pid); if(p&&p.connected===false){p.connected=true}
+        hostAct(pid,{type:'join',name:m.name});
+        if(!P(S,pid)) delete conns[pid];
+        return;
+      }
+      if(m.t==='ping'){ const p=P(S,pid); if(p&&p.connected===false&&conns[pid]){p.connected=true;S.v++;broadcast();render()} return }
+      if(m.t==='act') hostAct(pid,m.a);
+    });
+  }
+  if(!peer&&!hostRelay) return netFail();
   net=peer; render();
+}
+// מי שהתחבר דרך הגיבוי ונעלם 20 שניות – מסומן כמנותק
+setInterval(()=>{ if(mode!=='host')return; const now=Date.now();
+  Object.entries(conns).forEach(([pid,c])=>{ if(c.relay&&now-(relaySeen[pid]||0)>20000) markGone(pid) }) },5000);
+
+let joinState='idle', joinTimers=[];
+function clearJoinTimers(){joinTimers.forEach(t=>clearInterval(t));joinTimers=[]}
+function onClientState(m){
+  if(m.t==='state'){ if(!connected){connected=true;joinState='ok';clearJoinTimers()} S=m.s;clockOff=(S.hostNow||Date.now())-Date.now();render() }
+  else if(m.t==='err'){ toast(m.m); if(!connected){joinState='failed';clearJoinTimers();render()} }
 }
 function joinRoom(c){
   if(!myName){toast('כתבו שם קודם');return}
   c=String(c||'').replace(/\D/g,''); if(c.length!==4){toast('קוד החדר הוא 4 ספרות');return}
-  code=c; mode='client'; connected=false; render();
-  let peer; try{peer=makePeer(null)}catch(e){return netFail()}
+  clearJoinTimers(); if(clientRelay){clientRelay.end();clientRelay=null}
+  code=c; mode='client'; connected=false; joinState='connecting'; S=newState(); render();
+  let usingRelay=false;
+  const startRelay=()=>{
+    if(usingRelay||connected) return; usingRelay=true;
+    clientRelay=makeRelay();
+    if(!clientRelay){ joinState='failed'; render(); return }
+    clientRelay.sub(topic('state'),onClientState);
+    clientRelay.sub(topic('to/'+myId),onClientState);
+    net={send:m=>clientRelay.pub(topic('host'),{...m,pid:myId})};
+    const hello=()=>{ if(!connected) clientRelay.pub(topic('host'),{t:'hello',pid:myId,name:myName}) };
+    clientRelay.onReady(()=>{ hello(); joinTimers.push(setInterval(hello,2000)); });
+    joinTimers.push(setInterval(()=>{ if(clientRelay&&clientRelay.ready) clientRelay.pub(topic('host'),{t:'ping',pid:myId}) },5000));
+    // אם אחרי 15 שניות עדיין אין תשובה – כנראה אין חדר כזה, או שהרשת חוסמת הכול
+    const t=setTimeout(()=>{ if(!connected){ joinState='failed'; render() } },15000); joinTimers.push(t);
+  };
+  // ערוץ ישיר
+  let peer=null; try{peer=makePeer(null)}catch(e){}
+  if(!peer){ startRelay(); return }
   peer.on('open',()=>{
     const conn=peer.connect(PREFIX+code,{reliable:true});
-    net=conn;
-    conn.on('open',()=>{connected=true; conn.send({t:'hello',pid:myId,name:myName}); render()});
-    conn.on('data',m=>{ if(m.t==='state'){S=m.s;clockOff=(S.hostNow||Date.now())-Date.now();render()} else if(m.t==='err'){toast(m.m)} });
-    conn.on('close',()=>{connected=false;toast('החיבור למארח נותק');render()});
+    conn.on('open',()=>{ if(usingRelay&&connected){try{conn.close()}catch(e){}return}
+      usingRelay=true; if(clientRelay){clientRelay.end();clientRelay=null} clearJoinTimers();
+      net=conn; conn.send({t:'hello',pid:myId,name:myName}); });
+    conn.on('data',m=>onClientState(m));
+    conn.on('close',()=>{ if(net===conn){connected=false;toast('החיבור למארח נותק');render()} });
   });
-  peer.on('error',err=>{ if(err&&err.type==='peer-unavailable'){toast('לא מצאתי חדר עם הקוד הזה 🤔'); mode=null; render()} else toast('בעיית רשת'); });
+  peer.on('error',()=>startRelay());
+  joinTimers.push(setTimeout(startRelay,5000));
 }
 function netFail(){toast('לא הצלחתי להתחבר לשרת המשחק – בדקו אינטרנט');mode=null;render()}
 
@@ -595,7 +695,17 @@ function render(){
   $('#roomTag').textContent='חדר '+(code||'');
   if(!mode) return renderHome(app);
   if(mode==='localsetup') return;
-  if(mode==='client'&&!connected&&!S.players.length){app.innerHTML=`<div class="card center"><div style="width:120px;margin:auto">${ibexSVG('wink')}</div><h2>מתחברים לחדר ${esc(code)}…</h2><p class="muted">היעל מקפצת בין הסלעים</p><button class="btn ghost small" onclick="location.href=location.pathname">ביטול</button></div>`;return}
+  if(mode==='client'&&!connected&&!S.players.length){
+    if(joinState==='failed'){app.innerHTML=`<div class="card" style="max-width:480px;margin:auto"><div style="width:100px;margin:auto">${ibexSVG('shock')}</div>
+      <h2 class="center">לא הצלחתי להיכנס לחדר ${esc(code)}</h2>
+      <ul class="rules" style="margin-top:10px">
+        <li>בדקו שהקוד נכון, ושהמסך של מי שפתח את החדר פתוח על המשחק (לא נעול).</li>
+        <li>אם פתחתם את הקישור מוואטסאפ/אינסטגרם – פתחו אותו ב-Safari או Chrome.</li>
+        <li>נסו להחליף רשת: Wi-Fi ↔ סלולרי, וכבו VPN אם יש.</li>
+      </ul>
+      <div class="actions"><button class="btn olive" id="retryBtn">🔄 לנסות שוב</button><button class="btn ghost" onclick="location.href=location.pathname">חזרה</button></div></div>`;
+      $('#retryBtn').onclick=()=>joinRoom(code); return}
+    app.innerHTML=`<div class="card center"><div style="width:120px;margin:auto">${ibexSVG('wink')}</div><h2>מתחברים לחדר ${esc(code)}…</h2><p class="muted">היעל מקפצת בין הסלעים</p><button class="btn ghost small" onclick="location.href=location.pathname">ביטול</button></div>`;return}
   if(S.phase==='lobby') return renderLobby(app);
   renderGame(app);
 }
