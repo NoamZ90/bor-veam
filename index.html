@@ -55,6 +55,7 @@ button{font-family:inherit;cursor:pointer;border:0}
 .btn.block{width:100%}
 input.txt{font-family:inherit;font-size:19px;padding:13px 14px;border-radius:12px;border:2px solid #dcc49a;background:#fff;width:100%;outline:none;color:var(--ink)}
 input.txt:focus{border-color:var(--sea)}
+#nameIn::placeholder{font-size:14px}
 label.lb{display:block;font-weight:700;margin:12px 0 6px;font-size:15px;color:var(--ink2)}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .muted{color:var(--ink2);font-size:14px}
@@ -150,6 +151,53 @@ label.lb{display:block;font-weight:700;margin:12px 0 6px;font-size:15px;color:va
 .timer span{font-family:"Secular One";font-size:22px;min-width:34px;text-align:center;color:var(--olive)}
 .timer.low .tbar i{background:var(--red)}.timer.low span{color:var(--red);animation:pulse .5s infinite alternate}
 @keyframes pulse{to{transform:scale(1.25)}}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.modeb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border-radius:16px;background:#fff;border:3px solid #ecdcbc;color:var(--ink);font-family:inherit}
+.modeb .mi{font-size:30px}.modeb b{font-size:18px}.modeb small{font-size:12px;color:var(--ink2)}
+.modeb.on{border-color:var(--olive);box-shadow:0 0 0 3px rgba(95,122,46,.25)}
+.modeb.bomb.on{border-color:#e53935;background:#1b1b1b;color:#fff;box-shadow:0 0 18px rgba(229,57,53,.6)}
+.modeb.bomb.on small{color:#ff8a80}
+.modeb:disabled{cursor:default}
+.bombi{font-size:22px}
+.vote{text-align:center;margin-top:12px}
+.vplace{font-family:"Secular One";font-size:32px}
+.vdiff{font-size:17px;color:var(--ink2);margin-top:2px}
+.vq{font-weight:900;font-size:20px;margin:12px 0 8px}
+.vwho{font-weight:700;margin-top:8px}
+.vbtns{display:flex;gap:10px;justify-content:center;margin-top:6px}
+.vbtn{flex:1;max-width:220px;font-family:inherit;font-size:22px;font-weight:900;padding:20px 8px;border-radius:18px;color:#fff;border:0}
+.vbtn.yes{background:var(--ok);box-shadow:0 5px 0 #1d5e3a}.vbtn.no{background:var(--red);box-shadow:0 5px 0 #7d241b}
+.vbtn:active{transform:translateY(4px);box-shadow:none}
+.vwait{font-size:18px;font-weight:700;margin-top:8px}
+.vcount{font-size:18px;font-weight:700;color:var(--ink2);margin-top:10px}
+.boom{animation:boom .6s ease-out}
+@keyframes boom{0%{transform:scale(.2);filter:brightness(3)}50%{transform:scale(1.6)}100%{transform:none}}
+/* ===== מוד פצצה – כהה ===== */
+body.bomb{--ink:#f1f1f1;--ink2:#b9b2aa;--card:#1c1c1e;--sand:#0e0e10;
+  background:radial-gradient(circle at 50% 0%, rgba(229,57,53,.18), transparent 55%),repeating-linear-gradient(0deg,transparent 0 38px,rgba(255,255,255,.03) 38px 40px),repeating-linear-gradient(90deg,transparent 0 78px,rgba(255,255,255,.03) 78px 80px),#0e0e10;color:var(--ink)}
+body.bomb .card{border-color:#3a2a2a;box-shadow:0 6px 0 rgba(0,0,0,.5),0 0 24px rgba(229,57,53,.12)}
+body.bomb .top h1,body.bomb .hero h2,body.bomb .codebig{color:#ff5252}
+body.bomb .pl,body.bomb .pchip,body.bomb .key,body.bomb .bubble,body.bomb .btn.ghost,body.bomb input.txt,body.bomb .modeb,body.bomb .chips span{background:#2a2a2d;color:#f1f1f1;border-color:#3d3d42}
+body.bomb .bubble:after{border-left-color:#3d3d42}
+body.bomb .key{box-shadow:0 4px 0 #000}
+body.bomb .key.sel{background:#e53935;border-color:#e53935;box-shadow:0 4px 0 #7f1d1d}
+body.bomb .sign{background:#0a0a0a;outline-color:#e53935;border-color:#3a0d0d;box-shadow:0 0 28px rgba(229,57,53,.45)}
+body.bomb .tile{color:#ff3b30;text-shadow:0 0 10px rgba(255,59,48,.9);font-family:"Courier New",monospace;font-weight:700}
+body.bomb .sign .km{background:#e53935;color:#fff;border-color:#e53935}
+body.bomb .board .bgmap{opacity:.07}
+body.bomb .tbar{background:#2a2a2d}
+body.bomb .tbar i{background:#ff9800}
+body.bomb .timer span{color:#ff9800}
+body.bomb .timer.low .tbar i{background:#ff1744}
+body.bomb .timer.low span{color:#ff1744}
+body.bomb .pl.turn{border-color:#e53935;box-shadow:0 0 0 3px rgba(229,57,53,.35),0 0 16px rgba(229,57,53,.5);animation:throb .5s infinite alternate}
+@keyframes throb{to{box-shadow:0 0 0 3px rgba(229,57,53,.6),0 0 26px rgba(229,57,53,.8)}}
+body.bomb .black{background:#000}
+body.bomb .split{background:#2a2a2d}
+body.bomb .ov .card{background:#1c1c1e}
+body.bomb .passbar{background:#e53935}
+body.bomb .muted{color:#9e978f}
+body.bomb .room{background:#e53935;box-shadow:0 0 0 2px #e53935}
 .split{margin-top:12px;background:var(--sand);border-radius:12px;padding:8px}
 .log{margin-top:12px;font-size:13px;color:var(--ink2);display:grid;gap:3px}
 .log div:first-child{color:var(--ink);font-weight:500}
@@ -272,11 +320,14 @@ document.querySelectorAll('[data-ibex]').forEach(el=>{el.outerHTML=ibexSVG().rep
 /* ================== ENGINE (host authoritative) ================== */
 const TITLES=['נקי','בור','בור ועם','בור ועם הארץ'];
 const COLORS=['#0b4f9c','#c4582f','#5f7a2e','#8e44ad','#d4a017','#16a085','#c0392b','#2c3e50','#e67e22','#7f8c8d'];
-const MAXP=10, MINP=3, TURN_MS=30000;
+const MAXP=10, MINP=3, TURN_MS=30000, BOMB_MS=10000, VOTE_MS=30000;
+const turnMs=s=>s.mode==='bomb'?BOMB_MS:TURN_MS;
+const maxStrikes=s=>s.mode==='bomb'?1:3;
+const titleOf=(s,p)=>s.mode==='bomb'?(p.out?'💥 בחוץ':'💣 בפנים'):TITLES[p.strikes];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Math.random().toString(36).slice(2,10);
 
-function newState(){return {phase:'lobby',players:[],letters:[],turn:null,lastBy:null,accused:null,challenger:null,claim:null,votes:{},result:null,round:0,winner:null,log:[],black:[],v:0}}
+function newState(){return {mode:'normal',phase:'lobby',players:[],letters:[],turn:null,lastBy:null,accused:null,challenger:null,claim:null,votes:{},result:null,round:0,winner:null,log:[],black:[],v:0}}
 const P=(s,id)=>s.players.find(p=>p.id===id);
 const nm=(s,id)=>(P(s,id)||{}).name||'?';
 const activeP=s=>s.players.filter(p=>!p.out);
@@ -284,7 +335,7 @@ function nextActive(s,id){const i=s.players.findIndex(p=>p.id===id);for(let k=1;
 const word=s=>s.letters.map(l=>l.ch).join('');
 function addLog(s,t){s.log.unshift(t);s.log=s.log.slice(0,10)}
 function startRound(s,starter){
-  s.round++;s.letters=[];s.phase='turn';s.turn=starter;s.deadline=Date.now()+TURN_MS;s.lastBy=null;s.accused=s.challenger=null;s.claim=null;s.votes={};s.result=null;
+  s.round++;s.letters=[];s.phase='turn';s.turn=starter;s.deadline=Date.now()+turnMs(s);s.deadMs=turnMs(s);s.lastBy=null;s.accused=s.challenger=null;s.claim=null;s.votes={};s.result=null;
   addLog(s,`🚩 סבב ${s.round} – ${nm(s,starter)} פותח/ת`);
 }
 function voters(s){return activeP(s).filter(p=>p.id!==s.claim.by).map(p=>p.id)}
@@ -334,7 +385,7 @@ function roundPlaces(s){
   return [];
 }
 
-function strike(s,id){const p=P(s,id);p.strikes++;if(p.strikes>=3)p.out=true;return p}
+function strike(s,id){const p=P(s,id);p.strikes++;if(p.strikes>=maxStrikes(s))p.out=true;return p}
 function finish(s,{loser,real,method,reason}){
   const c=s.claim||{};
   const lp=strike(s,loser);
@@ -344,8 +395,8 @@ function finish(s,{loser,real,method,reason}){
   const added=[];
   places.forEach(n=>{if(!isBlack(s,n)){s.black.push({n:canon(n),name:showName(s,n)});added.push(showName(s,n))}});
   s.result={claimBy:c.by,name:c.name,real,method,reason,loser,challenger:s.challenger,word:word(s),
-    split:places.map(n=>showName(s,n)),added,title:TITLES[lp.strikes],out:lp.out};
-  addLog(s,`💥 ${nm(s,loser)} קיבל/ה פסילה רעה – עכשיו: ${TITLES[lp.strikes]}`);
+    split:places.map(n=>showName(s,n)),added,title:titleOf(s,lp),out:lp.out};
+  addLog(s, s.mode==='bomb'?`💥 בום! ${nm(s,loser)} בחוץ`:`💥 ${nm(s,loser)} קיבל/ה פסילה רעה – עכשיו: ${TITLES[lp.strikes]}`);
   s.phase='result';
   const act=activeP(s);
   if(act.length<=1){s.phase='gameover';s.winner=act[0]?act[0].id:null}
@@ -367,12 +418,12 @@ function judgeClaim(s){
   c.parse=r.parse;
   // 3. רק הבדלי ו/י -> הקהל מחליט
   const diffs=[];
-  if(canon!==typed) diffs.push(`נכתב "${c.name}" – ברשימה: "${showName(s,canon)}"`);
-  r.parse.forEach(x=>{if(x.n!==x.said)diffs.push(`נאמר "${x.said}" – ברשימה: "${showName(s,x.n)}"`)});
-  if(!variants(canon).some(v=>v.startsWith(r.suf))) diffs.push(`נאמר "...${r.suf}" – ברשימה: "${showName(s,canon)}"`);
+  if(canon!==typed) diffs.push(`"${c.name}" במקום "${showName(s,canon)}"`);
+  r.parse.forEach(x=>{if(x.n!==x.said)diffs.push(`"${x.said}" במקום "${showName(s,x.n)}"`)});
+  if(!variants(canon).some(v=>v.startsWith(r.suf))) diffs.push(`"…${r.suf}" במקום "${showName(s,canon)}"`);
   if(!diffs.length){return finish(s,{loser:s.challenger,real:true,method:'db'})}
   c.diffs=diffs;
-  s.phase='vote';s.votes={};
+  s.phase='vote';s.votes={};s.deadline=Date.now()+VOTE_MS;s.deadMs=VOTE_MS;
   addLog(s,`🗳️ הבדל של ו/י בכתיב – מצביעים!`);
 }
 function tally(s){
@@ -402,7 +453,7 @@ function engine(s,from,a,isHost){
       const ch=String(a.ch||'');if(!/^[א-ת]$/.test(ch))return 'אות לא חוקית';
       s.letters.push({ch,by:from});s.lastBy=from;
       addLog(s,`✏️ ${nm(s,from)} אמר/ה "${ch}"`);
-      s.turn=nextActive(s,from);s.deadline=Date.now()+TURN_MS;
+      s.turn=nextActive(s,from);s.deadline=Date.now()+turnMs(s);s.deadMs=turnMs(s);
       return null}
     case 'challenge':{
       if(s.phase!=='turn'||from!==s.turn)return 'זה לא התור שלך';
@@ -425,11 +476,14 @@ function engine(s,from,a,isHost){
       return null}
     case 'endvote':{ if(!isHost||s.phase!=='vote')return 'אין הרשאה'; tally(s); return null}
     case 'skip':{ if(!isHost||s.phase!=='turn')return 'אין הרשאה';
-      addLog(s,`⏭️ דילגו על ${nm(s,s.turn)}`); s.turn=nextActive(s,s.turn); s.deadline=Date.now()+TURN_MS; return null}
-    case 'timeout':{ if(!isHost||s.phase!=='turn'||!s.deadline||Date.now()<s.deadline-300)return null;
+      addLog(s,`⏭️ דילגו על ${nm(s,s.turn)}`); s.turn=nextActive(s,s.turn); s.deadline=Date.now()+turnMs(s); s.deadMs=turnMs(s); return null}
+    case 'setmode':{ if(!isHost||s.phase!=='lobby')return 'אין הרשאה'; s.mode=a.mode==='bomb'?'bomb':'normal'; return null}
+    case 'timeout':{ if(!isHost||!s.deadline||Date.now()<s.deadline-300)return null;
+      if(s.phase==='vote'){addLog(s,'⏰ נגמר זמן ההצבעה');tally(s);return null}
+      if(s.phase!=='turn')return null;
       const t=s.turn; s.claim={by:t,name:null}; s.challenger=null;
       addLog(s,`⏰ נגמר הזמן ל${nm(s,t)}!`);
-      finish(s,{loser:t,real:false,method:'timeout',reason:'עברו 30 שניות בלי אות'}); return null}
+      finish(s,{loser:t,real:false,method:'timeout',reason:`עברו ${turnMs(s)/1000} שניות בלי אות`}); return null}
     case 'next':{
       if(s.phase!=='result')return null;
       if(!isHost && !a.local)return 'המארח/ת ממשיך/ה';
@@ -437,7 +491,7 @@ function engine(s,from,a,isHost){
       startRound(s,st);return null}
     case 'lobby':{ if(!isHost)return 'אין הרשאה';
       const keep=s.players.filter(p=>p.connected!==false);
-      Object.assign(s,newState()); s.players=keep.map((p,i)=>({...p,strikes:0,out:false,color:COLORS[i%COLORS.length]})); return null}
+      const md=s.mode; Object.assign(s,newState()); s.mode=md; s.players=keep.map((p,i)=>({...p,strikes:0,out:false,color:COLORS[i%COLORS.length]})); return null}
   }
   return 'פעולה לא מוכרת';
 }
@@ -521,7 +575,7 @@ function netFail(){toast('לא הצלחתי להתחבר לשרת המשחק –
 
 /* ================== UI ================== */
 const $=s=>document.querySelector(s);
-let sel=null, localSetup=['','',''];
+let localBomb=false, sel=null, localSetup=['','',''];
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 function avatar(p,size){return `<div class="av" style="background:${p.color};${size?`width:${size}px;height:${size}px`:''}">${esc((p.name||'?').trim()[0]||'?')}</div>`}
 function horns(n){return `<div class="horns" title="${TITLES[n]}">${[0,1,2].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`}
@@ -536,9 +590,11 @@ function actor(){
 
 function render(){
   const app=$('#app');
+  document.body.classList.toggle('bomb', !!mode && mode!=='localsetup' && S.mode==='bomb' || (mode==='localsetup'&&localBomb));
   $('#roomTag').classList.toggle('hidden',!(mode==='host'||mode==='client'));
   $('#roomTag').textContent='חדר '+(code||'');
   if(!mode) return renderHome(app);
+  if(mode==='localsetup') return;
   if(mode==='client'&&!connected&&!S.players.length){app.innerHTML=`<div class="card center"><div style="width:120px;margin:auto">${ibexSVG('wink')}</div><h2>מתחברים לחדר ${esc(code)}…</h2><p class="muted">היעל מקפצת בין הסלעים</p><button class="btn ghost small" onclick="location.href=location.pathname">ביטול</button></div>`;return}
   if(S.phase==='lobby') return renderLobby(app);
   renderGame(app);
@@ -555,7 +611,7 @@ function renderHome(app){
       <div class="titles"><span>פסילה 1: בור</span><span>2: בור ועם</span><span>3: בור ועם הארץ</span></div>
       <div class="card">
         <label class="lb">איך קוראים לך?</label>
-        <input class="txt" id="nameIn" maxlength="16" placeholder="למשל: נועם" value="${esc(myName)}">
+        <input class="txt" id="nameIn" maxlength="16" placeholder="למשל: נועם הגרעינר של תל יצחק וסניף השלושה" value="${esc(myName)}">
         <div class="homebtns" style="margin-top:14px">
           <button class="btn" id="hostBtn">🏕️ פתיחת חדר חדש</button>
           <div class="row" style="flex-wrap:nowrap">
@@ -580,6 +636,7 @@ function renderLocalSetup(app){
   app.innerHTML=`<div class="card" style="max-width:520px;margin:auto">
     <h2 style="color:var(--sign)">משחק על מכשיר אחד</h2>
     <p class="muted">טוב לבדיקה או כשכולם יושבים יחד. 3 עד 10 שחקנים.</p>
+    <div id="lsModes"></div>
     <div id="lsList"></div>
     <div class="row" style="margin-top:12px">
       <button class="btn ghost small" id="lsAdd">+ שחקן</button>
@@ -590,15 +647,23 @@ function renderLocalSetup(app){
   const draw=()=>{$('#lsList').innerHTML=localSetup.map((n,i)=>`<div class="row" style="margin-top:8px;flex-wrap:nowrap"><div class="av" style="background:${COLORS[i]}">${i+1}</div><input class="txt" data-i="${i}" value="${esc(n)}" placeholder="שחקן ${i+1}">${localSetup.length>3?`<button class="btn ghost small" data-rm="${i}">✕</button>`:''}</div>`).join('');
     document.querySelectorAll('#lsList input').forEach(el=>el.oninput=()=>localSetup[+el.dataset.i]=el.value);
     document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{localSetup.splice(+b.dataset.rm,1);draw()});};
+  const drawModes=()=>{$('#lsModes').innerHTML=modePicker(true,localBomb?'bomb':'normal');
+    document.querySelectorAll('#lsModes [data-mode]').forEach(b=>b.onclick=()=>{localBomb=b.dataset.mode==='bomb';drawModes();render()});};
+  drawModes();
   draw();
   $('#lsAdd').onclick=()=>{if(localSetup.length<MAXP){localSetup.push('');draw()}};
   $('#lsGo').onclick=()=>{
     S=newState();mode='local';code=null;
     localSetup.forEach((n,i)=>engine(S,'L'+i,{type:'join',name:n.trim()||('שחקן '+(i+1))},true));
+    engine(S,'L0',{type:'setmode',mode:localBomb?'bomb':'normal'},true);
     engine(S,'L0',{type:'start'},true);render();
   };
 }
 
+function modePicker(canEdit,cur){
+  const opt=(m,ic,t,d)=>`<button class="modeb ${cur===m?'on':''} ${m}" ${canEdit?`data-mode="${m}"`:'disabled'}><span class="mi">${ic}</span><b>${t}</b><small>${d}</small></button>`;
+  return `<div class="modes">${opt('normal','🐐','רגיל','30 שניות לתור · 3 פסילות')}${opt('bomb','💣','פצצה','10 שניות לתור · טעות אחת ובחוץ')}</div>`;
+}
 function renderLobby(app){
   const isHost=mode==='host';
   const link=location.origin+location.pathname+'?room='+code;
@@ -610,11 +675,13 @@ function renderLobby(app){
       <button class="btn ghost small" id="shareBtn">📤 שיתוף קישור</button>
       <a class="btn ghost small" style="text-decoration:none" target="_blank" href="https://wa.me/?text=${encodeURIComponent('בואו לשחק בור ועם הארץ! 🐐 '+link)}">וואטסאפ</a></div>`:''}
     <div class="plist">${S.players.map(p=>`<div class="pchip ${p.connected===false?'off':''}">${avatar(p)}<div class="nm">${esc(p.name)}</div>${p.id===myId?'<span class="you">את/ה</span>':''}${isHost&&p.id!==myId?`<button class="btn ghost small" style="margin-inline-start:auto;padding:2px 8px" data-kick="${esc(p.id)}">✕</button>`:''}</div>`).join('')}</div>
+    ${modePicker(isHost, S.mode)}
     ${isHost?`<button class="btn olive block" id="startBtn" ${S.players.length<MINP?'disabled':''}>🚀 מתחילים לשחק</button>`:`<p class="center muted">⏳ מחכים להתחלה…</p>`}
     <div class="center" style="margin-top:10px"><button class="btn ghost small" id="rulesBtn">📜 חוקים</button></div>
   </div>`;
   if(isHost){
     $('#startBtn').onclick=()=>act({type:'start'});
+    document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>act({type:'setmode',mode:b.dataset.mode}));
     $('#shareBtn').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'בור ועם הארץ',text:'בואו לשחק! קוד: '+code,url:link});else{await navigator.clipboard.writeText(link);toast('הקישור הועתק')}}catch(e){}};
     document.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>act({type:'kick',id:b.dataset.kick}));
   }
@@ -626,12 +693,13 @@ function bubbleText(){
   const w=word(S);
   switch(S.phase){
     case 'turn':
+      if(S.turn===me&&S.mode==='bomb') return ['💣 10 שניות! אות או "שקרן!"','טעות אחת – ואת/ה בחוץ'];
       if(S.turn===me) return S.letters.length? ['התור שלך! תוסיף/י אות','ממשיכים מקום, או – אם נגמר – מתחילים מקום חדש. או שתצעק/י "שקרן!" על '+nm(S,S.lastBy)] : ['את/ה פותח/ת! תחשוב/י על יישוב בארץ','ותבחר/י את האות הראשונה שלו'];
       return [`${nm(S,S.turn)} חושב/ת…`, w?'מה הוא/היא יוסיף/תוסיף?':'מחכים לאות הראשונה'];
     case 'defend':
       if(S.accused===me) return ['😳 קראו לך שקרן!','על איזה מקום חשבת?'];
       return [`${nm(S,S.challenger)} קרא/ה ל${nm(S,S.accused)} שקרן!`,'רגע של אמת…'];
-    case 'vote': return [`${nm(S,S.claim.by)} חשב/ה על "${showName(S,S.claim.canon)}"`,'אבל יש הבדל של ו/י בכתיב – זה נחשב?'];
+    case 'vote': return ['🗳️ הקהל מחליט',`${nm(S,S.claim.by)} – יש הבדל של ו/י בכתיב`];
     case 'result': return ['נו נו נו…',''];
     case 'gameover': return ['המשחק נגמר!',''];
   }
@@ -667,14 +735,13 @@ function renderGame(app){
   } else if(S.phase==='vote'){
     const vs=voters(S); const yes=Object.values(S.votes).filter(v=>v).length, no=Object.values(S.votes).length-yes;
     const canVote = mode==='local' ? vs.filter(id=>!(id in S.votes)) : (vs.includes(myId)&&!(myId in S.votes)?[myId]:[]);
-    controls=`<div class="center" style="margin-top:10px"><div class="display" style="font-size:26px">📍 ${esc(showName(S,S.claim.canon))}</div>
-      <div class="diffs">${(S.claim.diffs||[]).map(d=>`<div>✏️ ${esc(d)}</div>`).join('')}</div>
-      <div style="font-weight:700;margin-top:6px">כתיב מלא/חסר – מקבלים?</div>
-      <div class="muted">של ${esc(nm(S,S.claim.by))} · ✅ ${yes} · ❌ ${no} · נשארו ${vs.length-Object.keys(S.votes).length}</div>
-      ${canVote.map(id=>`<div class="vrow">${mode==='local'?`<b>${esc(nm(S,id))}:</b>`:''}<button class="btn olive small" data-vote="1" data-as="${esc(id)}">✅ מקבלים</button><button class="btn red small" data-vote="0" data-as="${esc(id)}">❌ פסילה</button></div>`).join('')}
-      ${mode!=='local'&&!canVote.length?'<p class="muted">מחכים לשאר ההצבעות…</p>':''}
-      ${mode==='host'?`<button class="btn ghost small" id="endVote" style="margin-top:8px">סיום הצבעה עכשיו</button>`:''}
-      <p class="muted">תיקו = הספק לטובת ${esc(nm(S,S.claim.by))}</p></div>`;
+    controls=`<div class="vote">
+      <div class="vplace">📍 ${esc(showName(S,S.claim.canon))}</div>
+      <div class="vdiff">${(S.claim.diffs||[]).map(d=>`<div>${esc(d)}</div>`).join('')}</div>
+      <div class="vq">הכתיב מתקבל?</div>
+      ${canVote.map(id=>`${mode==='local'?`<div class="vwho">${esc(nm(S,id))}</div>`:''}<div class="vbtns"><button class="vbtn yes" data-vote="1" data-as="${esc(id)}">✅ מתקבל</button><button class="vbtn no" data-vote="0" data-as="${esc(id)}">❌ לא מתקבל</button></div>`).join('')}
+      ${mode!=='local'&&!canVote.length?`<div class="vwait">${S.claim.by===myId?'הקהל מחליט…':'✔️ הצבעת'}</div>`:''}
+      <div class="vcount">✅ ${yes} · ❌ ${no}</div></div>`;
   } else if(S.phase==='turn'&&mode==='host'){
     const tp=P(S,S.turn); if(tp&&tp.connected===false) controls=`<div class="center"><button class="btn ghost small" id="skipBtn">⏭️ ${esc(tp.name)} התנתק/ה – דלג</button></div>`;
   }
@@ -683,7 +750,7 @@ function renderGame(app){
     <div class="side"><div class="card"><div class="players">${S.players.map(p=>`
       <div class="pl ${S.turn===p.id&&S.phase==='turn'?'turn':''} ${p.out?'out':''} ${p.connected===false?'off':''}">${avatar(p)}
         <div class="info"><div class="nm">${esc(p.name)}${p.id===myId&&mode!=='local'?' <span class="you" style="font-size:10px;background:var(--gold);color:#fff;border-radius:5px;padding:0 4px">את/ה</span>':''}</div>
-        <div class="ttl ${p.strikes?'':'clean'}">${p.out?'❌ ':''}${TITLES[p.strikes]}</div></div>${horns(p.strikes)}</div>`).join('')}</div>
+        <div class="ttl ${p.strikes?'':'clean'}">${p.out&&S.mode!=='bomb'?'❌ ':''}${esc(titleOf(S,p))}</div></div>${S.mode==='bomb'?`<div class="bombi">${p.out?'💥':'💣'}</div>`:horns(p.strikes)}</div>`).join('')}</div>
       ${blackHTML()}
       <div class="log">${S.log.map(l=>`<div>${esc(l)}</div>`).join('')}</div></div></div>
     <div>
@@ -693,7 +760,7 @@ function renderGame(app){
         <div class="board">${mapSVG('bgmap')}
           <div class="sign ${S.letters.length>10?'long':''} ${S.letters.length>20?'xlong':''}"><span class="km">סבב ${S.round}</span>${tiles||preview?tiles+preview:'<span class="empty">מחכים לאות הראשונה…</span>'}</div>
         </div>
-        ${S.phase==='turn'?`<div class="timer" id="timer"><div class="tbar"><i id="tfill"></i></div><span id="tsec">30</span></div>`:''}
+        ${(S.phase==='turn'||S.phase==='vote')?`<div class="timer" id="timer"><div class="tbar"><i id="tfill"></i></div><span id="tsec">30</span></div>`:''}
         ${controls}
       </div>
     </div></div>`;
@@ -735,7 +802,7 @@ function resultLines(){
   let head='',body='';
   const methodTxt={db:'✔️ נמצא ברשימת היישובים',vote:'🗳️ הקהל הצביע על הכתיב',admit:'',rule:''}[r.method]||'';
   if(r.method==='timeout'){
-    head=`<div class="bigemoji">⏰</div><h2>נגמר הזמן!</h2>`;body=`<p><b>${esc(nm(S,r.claimBy))}</b> לא אמר/ה אות תוך 30 שניות</p>`;
+    head=`<div class="bigemoji">⏰</div><h2>נגמר הזמן!</h2>`;body=`<p><b>${esc(nm(S,r.claimBy))}</b> לא אמר/ה אות תוך ${S.mode==="bomb"?10:30} שניות</p>`;
   } else if(r.method==='admit'){
     head=`<div class="bigemoji">🤥</div><h2>נתפס/ה בשקר!</h2>`;body=`<p><b>${esc(nm(S,r.claimBy))}</b> הודה/תה שזרק/ה אות סתם</p>`;
   } else if(r.real){
@@ -743,6 +810,7 @@ function resultLines(){
   } else {
     head=`<div class="bigemoji">🤥</div><h2>שקרן!</h2>`;body=`<p><b>${esc(nm(S,r.claimBy))}</b> אמר/ה <b>${esc(r.name)}</b>${r.reason?`<br><span class="muted">${esc(r.reason)}</span>`:`<br><span class="muted">${methodTxt}</span>`}</p>`;
   }
+  if(S.mode==='bomb'&&r.loser){head=`<div class="bigemoji boom">💥</div><h2>בום!</h2>`+head.replace(/<div class="bigemoji">.*?<\/div>/,'');}
   const lose=r.loser?`<div style="margin-top:6px">${esc(nm(S,r.loser))} עכשיו:</div><div class="newtitle">${esc(r.title)}${r.out?' ❌':''}</div>${r.out?'<p class="muted">ויוצא/ת מהמשחק</p>':''}`:'';
   const split=r.split&&r.split.length?`<div class="split"><div class="muted">ככה הבנתי את האותיות <b style="direction:ltr;display:inline-block">${esc(r.word)}</b>:</div><div class="chips">${r.split.map(n=>`<span>${esc(n)}</span>`).join('<i>←</i>')}</div></div>`:'';
   const added=r.added&&r.added.length?`<div class="muted" style="margin-top:6px">🚫 נכנסו לרשימה השחורה: ${r.added.map(esc).join(', ')}</div>`:'';
@@ -767,6 +835,7 @@ function showRules(){
       <li>רק כשיש הבדל של <b>ו</b> או <b>י</b> בכתיב (כתיב מלא/חסר – למשל דימונה/דמונה) – השחקנים מצביעים אם זה נחשב.</li>
       <li>הסבב נגמר כשמישהו מקבל פסילה רעה. כל המקומות שנאמרו בו נכנסים ל<b>רשימה השחורה</b> – ואסור להגיד אותם שוב במשחק.</li>
       <li>⏰ לכל אחד יש <b>30 שניות</b> להגיד אות (או לצעוק "שקרן!"). לא הספקת? פסילה רעה.</li>
+      <li>💣 <b>מוד פצצה:</b> רק 10 שניות לכל תור, ואין שלוש פסילות – טעות אחת (שקר שנתפס, "שקרן!" לא מוצדק או שנגמר הזמן) ואת/ה בחוץ.</li>
       <li>פסילה 1: <b>בור</b> · 2: <b>בור ועם</b> · 3: <b>בור ועם הארץ</b> – ויוצאים. האחרון שנשאר מנצח!</li>
     </ol>
     <button class="btn block" onclick="document.getElementById('overlay').innerHTML='';render()">הבנתי, יאללה</button></div></div>`;
@@ -775,21 +844,37 @@ function showRules(){
 // ---- טיימר ----
 let lastBeep=null, actx=null;
 function beep(f){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(actx.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+.15);o.stop(actx.currentTime+.16)}catch(e){}}
+function tick(hi){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type='square';o.frequency.value=hi?1500:1000;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+.04);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.05)}catch(e){}}
+function boom(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime,len=actx.sampleRate*0.9,buf=actx.createBuffer(1,len,actx.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5);
+  const src=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain();src.buffer=buf;f.type='lowpass';f.frequency.value=600;g.gain.value=.7;
+  src.connect(f);f.connect(g);g.connect(actx.destination);src.start(t)}catch(e){}}
+// ניגון פתיחה של אודיו באייפון – בלחיצה הראשונה
+document.addEventListener('pointerdown',()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}},{once:false});
+let lastBoom=null;
 function tickTimer(){
-  const el=$('#timer'); if(!el||S.phase!=='turn'||!S.deadline) return;
+  if((S.phase==='result'||S.phase==='gameover')&&S.mode==='bomb'&&S.result&&S.result.out&&lastBoom!==S.round){lastBoom=S.round;boom();}
+  const el=$('#timer'); if(!el||!(S.phase==='turn'||S.phase==='vote')||!S.deadline) return;
+  const total=S.deadMs||TURN_MS;
   const left=Math.max(0,S.deadline-(Date.now()+clockOff));
   const sec=Math.ceil(left/1000);
-  $('#tsec').textContent=sec; $('#tfill').style.width=(left/TURN_MS*100)+'%';
-  el.classList.toggle('low',sec<=10);
+  $('#tsec').textContent=sec; $('#tfill').style.width=(left/total*100)+'%';
+  el.classList.toggle('low',sec<=(S.mode==='bomb'&&S.phase==='turn'?3:10));
+  if(S.phase!=='turn')return;
   const mine = mode==='local' || S.turn===myId;
-  if(mine && sec<=5 && sec>0 && lastBeep!==S.deadline+'-'+sec){lastBeep=S.deadline+'-'+sec;beep(sec===1?880:660)}
+  if(!mine||left<=0)return;
+  if(S.mode==='bomb'){
+    // מתקתק כל חצי שנייה, ובשלוש השניות האחרונות כל רבע שנייה
+    const step = sec<=3 ? 250 : 500, k=S.deadline+'-'+Math.floor(left/step);
+    if(lastBeep!==k){lastBeep=k;tick(sec<=3)}
+  } else if(sec<=5 && sec>0 && lastBeep!==S.deadline+'-'+sec){lastBeep=S.deadline+'-'+sec;beep(sec===1?880:660)}
 }
 setInterval(()=>{
   tickTimer();
-  if((mode==='host'||mode==='local') && S.phase==='turn' && S.deadline && Date.now()>S.deadline){
+  if((mode==='host'||mode==='local') && (S.phase==='turn'||S.phase==='vote') && S.deadline && Date.now()>S.deadline){
     if(mode==='host') hostAct(myId,{type:'timeout'}); else {engine(S,null,{type:'timeout'},true);render()}
   }
-},250);
+},125);
 render();
 </script>
 </body>
