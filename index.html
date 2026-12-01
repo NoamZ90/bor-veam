@@ -547,7 +547,12 @@ let clockOff=0;
 let S=newState(), mode=null, code=null, net=null, conns={}, connected=false;
 
 function hostAct(from,a){
+  const before=S.phase;
   const err=engine(S,from,a,from===myId);
+  if(!err){
+    if(a.type==='start'&&before!=='turn') logEvent('משחק התחיל',{mode:S.mode==='bomb'?'פצצה':'רגיל',n:S.players.length,room:code});
+    if(S.phase==='gameover'&&before!=='gameover') logEvent('משחק הסתיים',{mode:S.mode==='bomb'?'פצצה':'רגיל',n:S.players.length,room:code});
+  }
   if(err){ if(from===myId) toast(err); else sendTo(from,{t:'err',m:err}); return }
   S.v++; broadcast(); render();
 }
@@ -667,6 +672,7 @@ function hostRoom(){
   }
   if(!peer&&!hostRelay) return netFail();
   net=peer; render();
+  logEvent('חדר נפתח',{room:code});
 }
 // מי שהתחבר דרך הגיבוי ונעלם 20 שניות – מסומן כמנותק
 setInterval(()=>{ if(mode!=='host')return; const now=Date.now();
@@ -677,7 +683,7 @@ function clearJoinTimers(){joinTimers.forEach(t=>clearInterval(t));joinTimers=[]
 function onClientState(m){
   if(mode!=='client') return;
   if(m.t==='state'&&m.s&&m.s.phase==='closed'){ goHome('🔒 המארח/ת סגר/ה את החדר'); return }
-  if(m.t==='state'){ if(!connected){connected=true;joinState='ok';clearJoinTimers()} S=m.s;clockOff=(S.hostNow||Date.now())-Date.now();render() }
+  if(m.t==='state'){ if(!connected){connected=true;joinState='ok';clearJoinTimers();logEvent('הצטרפות לחדר',{room:code})} S=m.s;clockOff=(S.hostNow||Date.now())-Date.now();render() }
   else if(m.t==='err'){ toast(m.m); if(!connected){joinState='failed';clearJoinTimers();render()} }
 }
 function joinRoom(c){
@@ -741,6 +747,17 @@ function confirmBox(q,sub,yesTxt,onYes){
   $('#cfYes').onclick=()=>{$('#modal').innerHTML='';onYes()};
 }
 function netFail(){toast('לא הצלחתי להתחבר לשרת המשחק – בדקו אינטרנט');mode=null;render()}
+
+/* ================== נתוני כניסות (Google Sheets) ================== */
+// כתובת ה-Web App של Apps Script שמחובר לגיליון. ריק = לא שולחים כלום.
+const LOG_URL='';
+const DEVICE=/iPhone|iPad|iPod/.test(navigator.userAgent)?'iPhone':/Android/.test(navigator.userAgent)?'Android':'מחשב';
+function logEvent(ev,extra){
+  if(!LOG_URL||MOCK) return;
+  const body=JSON.stringify({v:myId,ev,dev:DEVICE,...(extra||{})});
+  try{ fetch(LOG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body,keepalive:true}) }catch(e){}
+}
+logEvent('כניסה');
 
 /* ================== UI ================== */
 const $=s=>document.querySelector(s);
@@ -843,6 +860,7 @@ function renderLocalSetup(app){
     S=newState();mode='local';code=null;
     localSetup.forEach((n,i)=>engine(S,'L'+i,{type:'join',name:n.trim()||('שחקן '+(i+1))},true));
     engine(S,'L0',{type:'setmode',mode:localBomb?'bomb':'normal'},true);
+    logEvent('משחק מקומי',{mode:localBomb?'פצצה':'רגיל',n:localSetup.length});
     engine(S,'L0',{type:'start'},true);render();
   };
 }
