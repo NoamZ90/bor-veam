@@ -872,8 +872,9 @@ function renderLobby(app){
     <div class="plist">${S.players.map(p=>`<div class="pchip ${p.connected===false?'off':''}">${avatar(p)}<div class="nm">${esc(p.name)}</div>${p.id===myId?'<span class="you">את/ה</span>':''}${isHost&&p.id!==myId?`<button class="btn ghost small" style="margin-inline-start:auto;padding:2px 8px" data-kick="${esc(p.id)}">✕</button>`:''}</div>`).join('')}</div>
     ${modePicker(isHost, S.mode)}
     ${isHost?`<button class="btn olive block" id="startBtn" ${S.players.length<MINP?'disabled':''}>🚀 מתחילים לשחק</button>`:`<p class="center muted">⏳ מחכים להתחלה…</p>`}
-    <div class="center" style="margin-top:10px"><button class="btn ghost small" id="rulesBtn">📜 חוקים</button></div>
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn ghost small" id="rulesBtn">📜 חוקים</button><button class="btn ghost small" id="lobbyExit" style="color:var(--red)">${isHost?'🔒 סגירת חדר':'🚪 יציאה מהחדר'}</button></div>
   </div>`;
+  $('#lobbyExit').onclick=()=>$('#exitBtn').click();
   if(isHost){
     $('#startBtn').onclick=()=>act({type:'start'});
     document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>act({type:'setmode',mode:b.dataset.mode}));
