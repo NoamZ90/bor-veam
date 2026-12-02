@@ -137,7 +137,7 @@ label.lb{display:block;font-weight:700;margin:12px 0 6px;font-size:15px;color:va
 
 .kbd{display:grid;gap:6px;margin-top:12px;direction:rtl}
 .kbd .kr{display:flex;gap:3px;justify-content:center}
-.key{font-family:"Secular One";font-size:21px;width:min(calc((100vw - 104px) / 10),50px);height:50px;padding:0;border-radius:11px;background:#fff;color:var(--ink);box-shadow:0 4px 0 #d9c49c;border:2px solid #ecdcbc}
+.key{font-family:"Secular One";font-size:22px;width:min(calc((100vw - 104px) / 8),52px);height:50px;padding:0;border-radius:11px;background:#fff;color:var(--ink);box-shadow:0 4px 0 #d9c49c;border:2px solid #ecdcbc}
 .key.sel{background:var(--gold);color:#fff;border-color:var(--gold);box-shadow:0 4px 0 #a5770f;transform:translateY(-2px)}
 .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .chk{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:10px;font-weight:700;color:var(--ink2);user-select:none}
@@ -935,7 +935,7 @@ function renderGame(app){
 
   let controls='';
   if(S.phase==='turn'&&S.turn===me){
-    const rows=['קראטוןםפ','שדגכעיחלךף','זסבהנמצתץ'];
+    const rows=['פוטארק','לחיעכגדש','תצמנהבסז'];
     controls=`<div class="kbd">${rows.map(r=>`<div class="kr">${[...r].map(c=>`<button class="key ${sel===c?'sel':''}" data-k="${c}">${c}</button>`).join('')}</div>`).join('')}</div>
     <div class="actions">
       <button class="btn olive" id="addBtn" ${sel?'':'disabled'}>${sel?`הוספת "${sel}"`:'בחרו אות'}</button>
